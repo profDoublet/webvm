@@ -131,10 +131,12 @@ jobs:
           cat > /tmp/setup.sh << 'EOF'
           set -e
           export DEBIAN_FRONTEND=noninteractive
+          echo "deb [trusted=yes] http://archive.debian.org/debian buster main contrib non-free" > /etc/apt/sources.list
+          echo "deb [trusted=yes] http://archive.debian.org/debian-security buster/updates main" >> /etc/apt/sources.list
           cat /etc/resolv.conf
           getent hosts deb.debian.org || true
           apt-get update
-          apt-get -y install bash man-db manpages procps psmisc nano vim-tiny tree less file gettext gettext-base bsdextrautils curl ca-certificates
+          apt-get -y install bash man-db manpages procps psmisc nano vim-tiny tree less file gettext gettext-base bsdmainutils curl ca-certificates
           apt-get clean
           useradd -m user
           echo "user:password" | chpasswd
@@ -143,8 +145,8 @@ jobs:
           chown user:user /home/user/gameshell.sh
           echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
           EOF
-          docker pull --platform=linux/386 docker.io/i386/debian:bookworm
-          docker run --name builder --network host --security-opt seccomp=unconfined --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:bookworm bash /host/setup.sh
+          docker pull --platform=linux/386 docker.io/i386/debian:buster
+          docker run --name builder --network host --security-opt seccomp=unconfined --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:buster bash /host/setup.sh
           docker commit --change 'WORKDIR /home/user/' --change 'ENV HOME=/home/user TERM=xterm USER=user SHELL=/bin/bash EDITOR=nano LANG=C.UTF-8' --change 'CMD ["/bin/bash"]' builder $TAG
           docker rm builder
       
