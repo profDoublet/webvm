@@ -124,10 +124,9 @@ jobs:
           sudo systemctl restart docker
           cat /etc/docker/daemon.json
 
-      # Build the i386 image with docker run + commit (docker build has no DNS on this runner)
-      - name: Build image with GameShell
+      # Build the i386 image with docker run + commit
+      - name: Build image
         run: |
-          curl -fsSL -o /tmp/gameshell.sh https://github.com/phyver/GameShell/releases/download/latest/gameshell.sh
           cat > /tmp/setup.sh << 'EOF'
           set -e
           export DEBIAN_FRONTEND=noninteractive
@@ -144,9 +143,6 @@ jobs:
           useradd -m user
           echo "user:password" | chpasswd
           echo "root:password" | chpasswd
-          cp /host/gameshell.sh /home/user/gameshell.sh
-          chown user:user /home/user/gameshell.sh
-          echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
           mkdir /home/user/A_Ranger
           for i in $(seq 1 57); do touch /home/user/A_Ranger/page$i.html; done
           for i in $(seq 1 64); do touch /home/user/A_Ranger/texte$i.txt; done
