@@ -1,31 +1,22 @@
-FROM --platform=linux/386 docker.io/i386/debian:buster
+FROM --platform=linux/386 docker.io/i386/debian:bookworm
 ARG DEBIAN_FRONTEND=noninteractive
 
-# Point APT to the archived mirrors (Buster is EOL)
-RUN echo "deb [trusted=yes] http://archive.debian.org/debian buster main contrib non-free" \
-  > /etc/apt/sources.list && \
-	echo "deb [trusted=yes] http://archive.debian.org/debian-security buster/updates main" \
-	>> /etc/apt/sources.list
+RUN apt-get update && apt-get -y install \
+	bash man-db manpages procps psmisc \
+	nano vim-tiny tree less file \
+	gettext gettext-base bsdextrautils \
+	curl ca-certificates \
+	&& apt-get clean
 
-RUN apt-get clean && apt-get update && apt-get -y upgrade
-RUN apt-get -y install apt-utils gcc \
-	python3 vim unzip ruby nodejs \
-	fakeroot dbus base whiptail hexedit \
-	patch wamerican ucf manpages \
-	file luajit make lua5.3 dialog curl \
-	less cowsay netcat-openbsd
 RUN useradd -m user && echo "user:password" | chpasswd
-COPY --chown=user:user ./examples /home/user/examples
-RUN chmod -R +x  /home/user/examples/lua
 
 # ===== GameShell =====
-RUN apt-get -y install gettext man-db procps psmisc nano tree bsdmainutils
 ADD https://github.com/phyver/GameShell/releases/download/latest/gameshell.sh /home/user/gameshell.sh
 RUN chown user:user /home/user/gameshell.sh && \
 	echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
 # =====================
 
 WORKDIR /home/user/
-ENV HOME="/home/user" TERM="xterm" USER="user" SHELL="/bin/bash" EDITOR="vim" LANG="C.UTF-8"
+ENV HOME="/home/user" TERM="xterm" USER="user" SHELL="/bin/bash" EDITOR="nano" LANG="C.UTF-8"
 RUN echo 'root:password' | chpasswd
 CMD [ "/bin/bash" ]
