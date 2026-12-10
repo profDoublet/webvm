@@ -124,8 +124,29 @@ jobs:
           sudo systemctl restart docker
           cat /etc/docker/daemon.json
 
-      # Build the i386 Dockerfile image.
-      - run: docker build . --tag $TAG --file ${{ github.event.inputs.DOCKERFILE_PATH }} --platform=i386
+      # Build the i386 image with docker run + commit (docker build has no DNS on this runner)
+      - name: Build image with GameShell
+        run: |
+          curl -fsSL -o /tmp/gameshell.sh https://github.com/phyver/GameShell/releases/download/latest/gameshell.sh
+          cat > /tmp/setup.sh << 'EOF'
+          set -e
+          export DEBIAN_FRONTEND=noninteractive
+          cat /etc/resolv.conf
+          getent hosts deb.debian.org || true
+          apt-get update
+          apt-get -y install bash man-db manpages procps psmisc nano vim-tiny tree less file gettext gettext-base bsdextrautils curl ca-certificates
+          apt-get clean
+          useradd -m user
+          echo "user:password" | chpasswd
+          echo "root:password" | chpasswd
+          cp /host/gameshell.sh /home/user/gameshell.sh
+          chown user:user /home/user/gameshell.sh
+          echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
+          EOF
+          docker pull --platform=linux/386 docker.io/i386/debian:bookworm
+          docker run --name builder --network host --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:bookworm bash /host/setup.sh
+          docker commit --change 'WORKDIR /home/user/' --change 'ENV HOME=/home/user TERM=xterm USER=user SHELL=/bin/bash EDITOR=nano LANG=C.UTF-8' --change 'CMD ["/bin/bash"]' builder $TAG
+          docker rm builder
       
       # Run the docker image so that we can export the container.
       # Run the Docker container with the Google Public DNS nameservers: 8.8.8.8, 8.8.4.4
