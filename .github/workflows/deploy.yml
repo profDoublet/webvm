@@ -136,7 +136,10 @@ jobs:
           cat /etc/resolv.conf
           getent hosts deb.debian.org || true
           apt-get update
-          apt-get -y install bash man-db manpages procps psmisc nano vim-tiny tree less file gettext gettext-base bsdmainutils curl ca-certificates
+          rm -f /etc/dpkg/dpkg.cfg.d/docker* /etc/dpkg/dpkg.cfg.d/excludes
+          apt-get -y install bash man-db manpages procps psmisc nano vim-tiny tree less file gettext gettext-base bsdmainutils curl ca-certificates zip unzip
+          apt-get -y install --reinstall coreutils bash
+          mandb -q || true
           apt-get clean
           useradd -m user
           echo "user:password" | chpasswd
@@ -144,6 +147,12 @@ jobs:
           cp /host/gameshell.sh /home/user/gameshell.sh
           chown user:user /home/user/gameshell.sh
           echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
+          mkdir /home/user/A_Ranger
+          for i in $(seq 1 57); do touch /home/user/A_Ranger/page$i.html; done
+          for i in $(seq 1 64); do touch /home/user/A_Ranger/texte$i.txt; done
+          for i in $(seq 1 42); do touch /home/user/A_Ranger/programme$i.py; done
+          cd /home/user && zip -q -r A_Ranger.zip A_Ranger && rm -r A_Ranger
+          chown user:user /home/user/A_Ranger.zip
           EOF
           docker pull --platform=linux/386 docker.io/i386/debian:buster
           docker run --name builder --network host --security-opt seccomp=unconfined --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:buster bash /host/setup.sh
