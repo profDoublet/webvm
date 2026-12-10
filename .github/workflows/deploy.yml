@@ -89,7 +89,7 @@ jobs:
 
   build:
     needs: guard_clause # Dependency
-    runs-on: ubuntu-latest # Image to run the worker on.
+    runs-on: ubuntu-24.04 # Image to run the worker on.
 
     env:
       TAG: "ext2-webvm-base-image" # Tag of docker image.
@@ -144,7 +144,7 @@ jobs:
           echo "alias jeu='bash ~/gameshell.sh -L fr'" >> /home/user/.bashrc
           EOF
           docker pull --platform=linux/386 docker.io/i386/debian:bookworm
-          docker run --name builder --network host --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:bookworm bash /host/setup.sh
+          docker run --name builder --network host --security-opt seccomp=unconfined --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:bookworm bash /host/setup.sh
           docker commit --change 'WORKDIR /home/user/' --change 'ENV HOME=/home/user TERM=xterm USER=user SHELL=/bin/bash EDITOR=nano LANG=C.UTF-8' --change 'CMD ["/bin/bash"]' builder $TAG
           docker rm builder
       
