@@ -153,6 +153,9 @@ jobs:
           for i in $(seq 1 42); do touch /home/user/A_Ranger/programme$i.py; done
           cd /home/user && zip -q -r A_Ranger.zip A_Ranger && rm -r A_Ranger
           chown user:user /home/user/A_Ranger.zip
+          echo "alias unzip='unzip -DD'" >> /home/user/.bashrc
+          chmod -R a+rwX /home/user
+          chmod 1777 /tmp
           EOF
           docker pull --platform=linux/386 docker.io/i386/debian:buster
           docker run --name builder --network host --security-opt seccomp=unconfined --platform=linux/386 -v /tmp:/host:ro docker.io/i386/debian:buster bash /host/setup.sh
