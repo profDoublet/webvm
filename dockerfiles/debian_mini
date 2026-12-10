@@ -1,7 +1,9 @@
 FROM --platform=linux/386 docker.io/i386/debian:bookworm
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get -y install \
+RUN echo "nameserver 8.8.8.8" > /etc/resolv.conf && \
+	echo "nameserver 1.1.1.1" >> /etc/resolv.conf && \
+	apt-get update && apt-get -y install \
 	bash man-db manpages procps psmisc \
 	nano vim-tiny tree less file \
 	gettext gettext-base bsdextrautils \
